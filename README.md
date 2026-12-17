@@ -1,10 +1,35 @@
 # PaisaKhoi
 
-A macOS menu bar app for recording expenses in a few seconds. Requires macOS 14 or later.
+A macOS menu bar app for recording expenses in a few seconds, without leaving what you're doing.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/add-dark.png">
+    <img src="docs/add-light.png" width="32%" alt="Adding an expense: amount, description, category and date">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/history-dark.png">
+    <img src="docs/history-light.png" width="32%" alt="History: past expenses grouped by day, with search and filters">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/dashboard-dark.png">
+    <img src="docs/dashboard-light.png" width="32%" alt="Dashboard: totals for today, this week and this month, with a chart and a category breakdown">
+  </picture>
+</p>
+
+- **Quick add:** press ⌃⌥E in any app, type an amount, press Return.
+- **History:** search by description, category or amount, and filter by category and dates.
+- **Dashboard:** spending today, this week and this month, compared with the same point last time.
+- **Your categories:** add, rename, recolor, reorder and delete them.
+- **Your data:** one SQLite file on your Mac, in a folder you choose. No account, no network.
+
+Requires macOS 14 or later.
 
 ## Install
 
 ```sh
+git clone https://github.com/sparshalc/PaisaKhoi-.git
+cd PaisaKhoi-
 ./build.sh install
 ```
 
@@ -28,6 +53,13 @@ Click an expense to edit or delete it. Settings has the currency, opening at log
 Changing the currency changes how amounts are shown; it doesn't convert them.
 
 ## Data
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/settings-dark.png">
+    <img src="docs/settings-light.png" width="32%" alt="Settings: currency, shortcuts, where the expenses file is kept, and categories">
+  </picture>
+</p>
 
 Expenses are stored only on this Mac, in one SQLite file. It starts out at `~/Library/Application Support/PaisaKhoi/expenses.sqlite`.
 

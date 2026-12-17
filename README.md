@@ -34,7 +34,7 @@ cd PaisaKhoi
 ./build.sh install
 ```
 
-This builds the app, copies it to `/Applications` and opens it. It needs Xcode or the Command Line Tools (`xcode-select --install`). Run `./build.sh run` to try it without installing.
+This builds the app, copies it to `/Applications` and opens it. It needs Swift 6.2 or later, which comes with Xcode 26 or its Command Line Tools (`xcode-select --install`). Run `./build.sh run` to try it without installing.
 
 ## Use
 
@@ -90,3 +90,7 @@ Copy the file to back it up. If it is in a synced folder such as iCloud Drive or
 - `Sources/PaisaKhoi`: the menu bar item and SwiftUI views.
 - `./build.sh test` runs the unit tests.
 - Set `PAISAKHOI_DB=/path/to/test.sqlite` to run against another database.
+
+## License
+
+[MIT](LICENSE)

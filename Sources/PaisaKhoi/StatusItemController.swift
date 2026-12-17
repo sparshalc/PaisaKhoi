@@ -35,6 +35,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         model.closePopover = { [weak self] in self?.popover.performClose(nil) }
         model.togglePopover = { [weak self] in self?.toggle() }
         model.chooseDataFile = { [weak self] in self?.chooseDataFile() }
+        model.confirmOwner = { [weak self] reason in
+            guard let comeBack = self?.stepAside() else { return false }
+            defer { comeBack() }
+            return try await DeviceOwner.confirm(reason: reason)
+        }
     }
 
     func show() {
@@ -88,18 +93,25 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         model.open(.settings)
     }
 
-    /// The popover closes as soon as another window takes over, so step aside
-    /// for the file panel and come back with the result.
-    private func chooseDataFile() {
+    /// The popover closes as soon as another window takes over, so close it
+    /// before showing one. Call the result to open it again afterwards.
+    private func stepAside() -> () -> Void {
         let returnTo = previousApp
         previousApp = nil // Stay active while the popover is closed.
         popover.performClose(nil)
+        return { [self] in
+            show()
+            previousApp = returnTo
+        }
+    }
+
+    private func chooseDataFile() {
+        let comeBack = stepAside()
         let choice = DataFile.choose(
             message: "Choose a folder to move your expenses to, or an existing expenses file to switch to.",
             current: model.dataFile
         )
-        show()
-        previousApp = returnTo
+        comeBack()
         model.open(.settings)
         if let choice { model.useDataFile(choice) }
     }

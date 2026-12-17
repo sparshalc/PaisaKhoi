@@ -32,11 +32,24 @@ struct RootView: View {
             .labelsHidden()
             .help("Add ⌘N, History ⌘F, Dashboard ⌘D")
 
-            Button("Settings", systemImage: "gearshape") { model.open(.settings) }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
-                .foregroundStyle(model.page == .settings ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .help("Settings (⌘,)")
+            Menu {
+                Button("Settings…", systemImage: "gearshape") { model.open(.settings) }
+                Button(
+                    model.amountsHidden ? "Show Amounts…" : "Hide Amounts",
+                    systemImage: model.amountsHidden ? "eye" : "eye.slash"
+                ) { model.toggleAmounts() }
+            } label: {
+                Label("More", systemImage: "ellipsis")
+                    .labelStyle(.iconOnly)
+                    .frame(width: 26, height: 24)
+                    .contentShape(.rect)
+            }
+            .labelStyle(.titleAndIcon)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Settings (⌘,), and hide or show amounts")
         }
         .padding(12)
     }

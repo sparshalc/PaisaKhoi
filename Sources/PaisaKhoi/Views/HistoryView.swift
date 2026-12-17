@@ -14,7 +14,8 @@ struct HistoryView: View {
         let matches = ExpenseFilter(
             search: model.historySearch,
             categoryID: model.historyCategoryID,
-            days: model.historyRange.days(today: model.today)
+            days: model.historyRange.days(today: model.today),
+            searchesAmounts: !model.amountsHidden
         ).apply(to: store.expenses, categories: store.categories)
 
         VStack(spacing: 0) {
@@ -28,7 +29,7 @@ struct HistoryView: View {
                 HStack {
                     Text("\(matches.count) expense\(matches.count == 1 ? "" : "s")")
                     Spacer()
-                    Text(Money.format(total(matches), model.currencyCode)).monospacedDigit()
+                    Text(model.money(total(matches))).monospacedDigit()
                 }
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -84,7 +85,7 @@ struct HistoryView: View {
                     HStack {
                         Text(day.title(today: model.today))
                         Spacer()
-                        Text(Money.format(total(expenses), model.currencyCode)).monospacedDigit()
+                        Text(model.money(total(expenses))).monospacedDigit()
                     }
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)

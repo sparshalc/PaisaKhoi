@@ -20,6 +20,7 @@ A macOS menu bar app for recording expenses in a few seconds, without leaving wh
 - **Quick add:** press ⌃⌥E in any app, type an amount, press Return.
 - **History:** search by description, category or amount, and filter by category and dates.
 - **Dashboard:** spending today, this week and this month, compared with the same point last time.
+- **Private:** hide every amount behind `**`, and show them again with Touch ID or your Mac's password.
 - **Your categories:** add, rename, recolor, reorder and delete them.
 - **Your data:** one SQLite file on your Mac, in a folder you choose. No account, no network.
 
@@ -48,9 +49,22 @@ Click the wallet icon or press ⌃⌥E anywhere, type an amount, and press Retur
 | ⌘, | Settings |
 | Esc | Cancel an edit, or close |
 
-Click an expense to edit or delete it. Settings has the currency, opening at login, the ⌃⌥E shortcut, where expenses are stored, and categories. Right-click the icon to quit.
+Click an expense to edit or delete it. Settings, in the ⋯ menu, has the currency, opening at login, the ⌃⌥E shortcut, where expenses are stored, and categories. Right-click the icon to quit.
 
 Changing the currency changes how amounts are shown; it doesn't convert them.
+
+### Hide amounts
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/hidden-dark.png">
+    <img src="docs/hidden-light.png" width="32%" alt="Dashboard with every amount replaced by two asterisks">
+  </picture>
+</p>
+
+Choose **Hide Amounts** in the ⋯ menu to replace every amount with `**`. It takes effect at once and stays on after a restart. **Show Amounts** asks for Touch ID or your Mac's password, and so does opening an expense to edit it. You can still add expenses. Charts keep their shape but lose their scale, and search stops matching amounts.
+
+This keeps amounts from people looking at your screen. It doesn't encrypt the expenses file, so someone who can open your files can still read them.
 
 ## Data
 

@@ -104,7 +104,7 @@ struct ExpenseRow: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Text(Money.format(expense.amount, model.currencyCode))
+                Text(model.money(expense.amount))
                     .monospacedDigit()
                     .layoutPriority(1)
             }

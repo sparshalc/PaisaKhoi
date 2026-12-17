@@ -57,12 +57,18 @@ final class AppModel {
     var currencyCode: String {
         didSet { UserDefaults.standard.set(currencyCode, forKey: "currencyCode") }
     }
+    /// Shows `**` in place of every amount until the Mac's owner unlocks them.
+    private(set) var amountsHidden = UserDefaults.standard.bool(forKey: "amountsHidden") {
+        didSet { UserDefaults.standard.set(amountsHidden, forKey: "amountsHidden") }
+    }
     private(set) var hotKeyEnabled: Bool
     private(set) var launchesAtLogin = SMAppService.mainApp.status == .enabled
 
     @ObservationIgnored var closePopover: () -> Void = {}
     @ObservationIgnored var togglePopover: () -> Void = {}
     @ObservationIgnored var chooseDataFile: () -> Void = {}
+    @ObservationIgnored var confirmOwner: (_ reason: String) async throws -> Bool = { _ in false }
+    @ObservationIgnored private var isConfirmingOwner = false
     @ObservationIgnored private lazy var hotKey = HotKey { [weak self] in self?.togglePopover() }
 
     init(store: ExpenseStore, dataFile: URL) {
@@ -86,6 +92,8 @@ final class AppModel {
     func popoverWillOpen() {
         today = Day(.now)
         launchesAtLogin = SMAppService.mainApp.status == .enabled
+        // An open edit shows its amount, which was unlocked for that moment only.
+        if amountsHidden { editing = nil }
         if editing == nil { page = .add }
         focusRequest += 1
     }
@@ -99,12 +107,52 @@ final class AppModel {
 
     func edit(_ expense: Expense) {
         toast = nil
-        editing = expense
+        if amountsHidden {
+            afterConfirmingOwner(reason: "edit this expense") { self.editing = expense }
+        } else {
+            editing = expense
+        }
     }
 
     func endEditing() {
         editing = nil
         focusRequest += 1
+    }
+
+    // MARK: Hiding amounts
+
+    /// An amount as it should appear on screen.
+    func money(_ amount: Decimal) -> String {
+        amountsHidden ? "**" : Money.format(amount, currencyCode)
+    }
+
+    /// Hiding is immediate, for when someone walks up. Showing needs the owner.
+    func toggleAmounts() {
+        if amountsHidden {
+            afterConfirmingOwner(reason: "show your amounts") { self.amountsHidden = false }
+        } else if DeviceOwner.canBeConfirmed {
+            toast = nil // It may contain an amount.
+            amountsHidden = true
+        } else {
+            show(Toast(message: "Set a password for this Mac first. You need it to show amounts again.", isError: true))
+        }
+    }
+
+    private func afterConfirmingOwner(reason: String, _ action: @escaping () -> Void) {
+        guard !isConfirmingOwner else { return }
+        isConfirmingOwner = true
+        let page = page
+        Task {
+            defer { isConfirmingOwner = false }
+            do {
+                let isConfirmed = try await confirmOwner(reason)
+                open(page)
+                if isConfirmed { action() }
+            } catch {
+                open(page)
+                show(Toast(message: error.localizedDescription, isError: true))
+            }
+        }
     }
 
     // MARK: Expenses
@@ -160,7 +208,7 @@ final class AppModel {
 
     private func describe(_ expense: Expense) -> String {
         let name = expense.note.isEmpty ? store.category(expense.categoryID).name : expense.note
-        return "\(Money.format(expense.amount, currencyCode)) · \(name)"
+        return "\(money(expense.amount)) · \(name)"
     }
 
     // MARK: Messages

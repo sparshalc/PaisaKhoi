@@ -90,11 +90,19 @@ public struct ExpenseFilter: Equatable, Sendable {
     public var search = ""
     public var categoryID: UUID?
     public var days: ClosedRange<Day>?
+    /// Off while amounts are hidden, since a match would give the amount away.
+    public var searchesAmounts = true
 
-    public init(search: String = "", categoryID: UUID? = nil, days: ClosedRange<Day>? = nil) {
+    public init(
+        search: String = "",
+        categoryID: UUID? = nil,
+        days: ClosedRange<Day>? = nil,
+        searchesAmounts: Bool = true
+    ) {
         self.search = search
         self.categoryID = categoryID
         self.days = days
+        self.searchesAmounts = searchesAmounts
     }
 
     /// Keeps expenses whose description, category or amount contains every
@@ -108,7 +116,7 @@ public struct ExpenseFilter: Equatable, Sendable {
             return words.allSatisfy { word in
                 expense.note.localizedStandardContains(word)
                     || names[expense.categoryID, default: ""].localizedStandardContains(word)
-                    || "\(expense.amount)".contains(word)
+                    || (searchesAmounts && "\(expense.amount)".contains(word))
             }
         }
     }

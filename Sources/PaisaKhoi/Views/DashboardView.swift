@@ -19,9 +19,9 @@ struct DashboardView: View {
                         .foregroundStyle(.secondary)
                 }
                 HistoryChart(
+                    model: model,
                     period: period,
-                    buckets: report.history(period, count: period == .day ? 7 : 6),
-                    currencyCode: model.currencyCode
+                    buckets: report.history(period, count: period == .day ? 7 : 6)
                 )
                 breakdown(report)
             }
@@ -37,11 +37,14 @@ struct DashboardView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 // With a long currency prefix, drop that before dropping digits.
+                // The first always fits while amounts are hidden.
                 ViewThatFits(in: .horizontal) {
-                    Text(Money.format(total, model.currencyCode))
-                    Text(Money.formatPlain(total, model.currencyCode))
-                    Text(Money.formatPlain(total, model.currencyCode, wholeOnly: true))
-                    Text(Money.formatCompact(total.doubleValue))
+                    Text(model.money(total))
+                    if !model.amountsHidden {
+                        Text(Money.formatPlain(total, model.currencyCode))
+                        Text(Money.formatPlain(total, model.currencyCode, wholeOnly: true))
+                        Text(Money.formatCompact(total.doubleValue))
+                    }
                 }
                 .font(.system(size: 16, weight: .semibold, design: .rounded))
                 .lineLimit(1)
@@ -60,8 +63,8 @@ struct DashboardView: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(tilePeriod.title), \(Money.format(total, model.currencyCode))")
-        .help(Money.format(total, model.currencyCode))
+        .accessibilityLabel("\(tilePeriod.title), \(model.money(total))")
+        .help(model.money(total))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -71,7 +74,7 @@ struct DashboardView: View {
         let difference = current - previous
         if current == 0, previous == 0 { return "Nothing spent \(period.title.lowercased()) so far" }
         if difference == 0 { return "Same as \(period.previousPoint)" }
-        let amount = Money.format(abs(difference), model.currencyCode)
+        let amount = model.money(abs(difference))
         return "\(amount) \(difference > 0 ? "more" : "less") than \(period.previousPoint)"
     }
 
@@ -88,7 +91,7 @@ struct DashboardView: View {
                             HStack {
                                 Text(category.name).lineLimit(1)
                                 Spacer()
-                                Text(Money.format(item.total, model.currencyCode)).monospacedDigit()
+                                Text(model.money(item.total)).monospacedDigit()
                             }
                             .font(.callout)
                             GeometryReader { proxy in
@@ -109,9 +112,9 @@ struct DashboardView: View {
 
 /// Spending over the last few periods, with the current one emphasized.
 private struct HistoryChart: View {
+    let model: AppModel
     let period: SpendingPeriod
     let buckets: [SpendingReport.Bucket]
-    let currencyCode: String
     @State private var hoveredID: Int?
 
     var body: some View {
@@ -123,7 +126,7 @@ private struct HistoryChart: View {
                     .font(.subheadline.weight(.medium))
                 Spacer()
                 if let hovered {
-                    Text(Money.format(hovered.total, currencyCode))
+                    Text(model.money(hovered.total))
                         .font(.subheadline)
                         .monospacedDigit()
                 }
@@ -139,7 +142,7 @@ private struct HistoryChart: View {
                     bucket.id == (hoveredID ?? buckets.last?.id) ? Color.accentColor : CategoryPalette.mutedBar
                 )
                 .accessibilityLabel(period.describe(bucket.days))
-                .accessibilityValue(Money.format(bucket.total, currencyCode))
+                .accessibilityValue(model.money(bucket.total))
             }
             .chartXAxis {
                 AxisMarks { value in
@@ -154,7 +157,7 @@ private struct HistoryChart: View {
                 AxisMarks(values: .automatic(desiredCount: 3)) { value in
                     AxisGridLine()
                     AxisValueLabel {
-                        if let amount = value.as(Double.self) {
+                        if !model.amountsHidden, let amount = value.as(Double.self) {
                             Text(Money.formatCompact(amount))
                         }
                     }

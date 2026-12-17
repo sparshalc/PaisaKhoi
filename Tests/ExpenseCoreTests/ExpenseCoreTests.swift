@@ -147,6 +147,7 @@ private func expense(_ amount: Decimal, _ day: Int, note: String = "", category:
         #expect(matches(ExpenseFilter(search: "cafe")) == ["Café latte"])
         #expect(matches(ExpenseFilter(search: "bill 60")) == ["Internet"])
         #expect(matches(ExpenseFilter(search: "4.5")) == ["Café latte"])
+        #expect(matches(ExpenseFilter(search: "4.5", searchesAmounts: false)) == [])
         #expect(matches(ExpenseFilter(search: "latte", categoryID: bills.id)) == [])
         #expect(matches(ExpenseFilter(days: Day(key: 2026_12_01)...Day(key: 2026_12_15))) == ["Internet"])
     }

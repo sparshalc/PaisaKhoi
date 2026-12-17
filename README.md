@@ -28,8 +28,8 @@ Requires macOS 14 or later.
 ## Install
 
 ```sh
-git clone https://github.com/sparshalc/PaisaKhoi-.git
-cd PaisaKhoi-
+git clone https://github.com/sparshalc/PaisaKhoi.git
+cd PaisaKhoi
 ./build.sh install
 ```
 
